@@ -91,6 +91,9 @@ USER_GUIDE.md
 docs/sleuth
 docs/superpowers
 docs/dbs
+docs/
+.requirement-router/
+ai-agent-router
 
 # ==========================================
 # 8. Operating System Metadata
