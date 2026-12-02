@@ -55,12 +55,12 @@ impl AppConfig {
         let founder_email = env::var("FOUNDER_EMAIL")
             .ok()
             .filter(|s| !s.trim().is_empty())
-            .unwrap_or_else(|| "founder@aiopc.local".to_string());
+            .unwrap_or_else(|| "phuongtv2c11@gmail.com".to_string());
 
         let founder_password = env::var("FOUNDER_PASSWORD")
             .ok()
             .filter(|s| !s.trim().is_empty())
-            .unwrap_or_else(|| "Admin@123456".to_string());
+            .unwrap_or_else(|| "MatKhauManh123!".to_string());
 
         let agent_worker_poll_ms = env::var("AGENT_WORKER_POLL_MS")
             .ok()

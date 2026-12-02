@@ -69,9 +69,14 @@ pub async fn bootstrap_founder(
     }
     let hash = bcrypt::hash(password, bcrypt::DEFAULT_COST)
         .map_err(|e| DbError::Config(format!("Failed to hash founder password: {e}")))?;
+    let id = if repos.founders.find_by_id("founder_1").await?.is_some() {
+        format!("founder_{}", &uuid::Uuid::new_v4().to_string()[..8])
+    } else {
+        "founder_1".to_string()
+    };
     repos
         .founders
-        .create("founder_1", email, &hash, "founder")
+        .create(&id, email, &hash, "founder")
         .await
 }
 
