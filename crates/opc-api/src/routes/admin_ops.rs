@@ -42,7 +42,9 @@ async fn get_settings(
     _user: AuthedUser,
 ) -> ApiResult<Json<serde_json::Value>> {
     let settings = state.repos.settings.get().await?;
-    Ok(Json(serde_json::json!({ "settings": settings })))
+    Ok(Json(serde_json::json!({
+        "monthlyBudgetCapUsd": settings.monthly_budget_cap_usd
+    })))
 }
 
 #[derive(Deserialize)]
@@ -182,8 +184,8 @@ async fn list_lookups(
     State(state): State<AppState>,
     _user: AuthedUser,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let lookups = state.repos.lookups.list(None).await?;
-    Ok(Json(serde_json::json!({ "lookups": lookups })))
+    let items = state.repos.lookups.list(None).await?;
+    Ok(Json(serde_json::json!({ "items": items, "toolDescription": "" })))
 }
 
 async fn create_lookup(
@@ -258,7 +260,19 @@ async fn get_datasource(
     _user: AuthedUser,
 ) -> Json<serde_json::Value> {
     let ds = state.external_db.read().await.clone();
-    Json(serde_json::json!({ "datasource": ds }))
+    match ds {
+        Some(cfg) => Json(serde_json::to_value(cfg).unwrap_or_default()),
+        None => Json(serde_json::json!({
+            "engine": "sqlserver",
+            "host": "",
+            "port": 1433,
+            "database": "",
+            "user": "",
+            "encrypt": false,
+            "trustServerCertificate": true,
+            "isConfigured": false
+        })),
+    }
 }
 
 async fn update_datasource(
@@ -323,11 +337,12 @@ async fn list_accounts(
                 "email": u.email,
                 "role": u.role,
                 "totpEnabled": u.totp_enabled,
+                "isPrimaryFounder": u.id == "founder_1",
                 "createdAt": u.created_at
             })
         })
         .collect();
-    Ok(Json(serde_json::json!({ "accounts": safe })))
+    Ok(Json(serde_json::to_value(safe).unwrap_or_default()))
 }
 
 #[derive(Deserialize)]

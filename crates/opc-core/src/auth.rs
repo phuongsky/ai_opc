@@ -95,16 +95,47 @@ pub fn verify_totp_code(secret_b32: &str, code: &str) -> Result<bool, AuthError>
 pub fn default_rbac_matrix() -> serde_json::Value {
     serde_json::json!({
         "roles": [
-            { "id": "founder", "name": "Founder", "nameVi": "Nhà sáng lập", "badge": "FOUNDER", "isImmutableAdmin": true },
-            { "id": "manager", "name": "Manager", "nameVi": "Quản lý", "badge": "MANAGER" },
-            { "id": "operator", "name": "Operator", "nameVi": "Vận hành", "badge": "OPERATOR" },
-            { "id": "viewer", "name": "Viewer", "nameVi": "Xem", "badge": "VIEWER" }
+            { "id": "founder", "name": "Founder", "nameVi": "Nhà sáng lập", "description": "Full system control", "descriptionVi": "Toàn quyền hệ thống", "badge": "FOUNDER", "isImmutableAdmin": true },
+            { "id": "manager", "name": "Manager", "nameVi": "Quản lý", "description": "Manage operations and approvals", "descriptionVi": "Quản lý vận hành và duyệt quyết định", "badge": "MANAGER" },
+            { "id": "operator", "name": "Operator", "nameVi": "Vận hành", "description": "Run tasks and knowledge", "descriptionVi": "Thực thi tác vụ và tri thức", "badge": "OPERATOR" },
+            { "id": "viewer", "name": "Viewer", "nameVi": "Xem", "description": "Read-only cockpit view", "descriptionVi": "Chỉ xem bảng điều khiển", "badge": "VIEWER" }
+        ],
+        "modules": [
+            { "id": "cockpit_kanban", "name": "Cockpit & Kanban", "nameVi": "Bảng điều khiển & Kanban", "description": "View and manage tasks", "descriptionVi": "Xem và quản lý tác vụ", "category": "operations" },
+            { "id": "agent_management", "name": "Agent Management", "nameVi": "Quản lý Agent", "description": "Hire, configure, and control agents", "descriptionVi": "Tuyển dụng và điều khiển Agent", "category": "operations" },
+            { "id": "decision_approval", "name": "Decision Approval", "nameVi": "Duyệt quyết định", "description": "Approve or reject high-risk actions", "descriptionVi": "Phê duyệt quyết định rủi ro cao", "category": "governance" },
+            { "id": "knowledge_lookups", "name": "Knowledge & Lookups", "nameVi": "Tri thức & Quy ước", "description": "Manage knowledge base and lookups", "descriptionVi": "Quản lý tri thức và bảng quy ước", "category": "operations" },
+            { "id": "company_settings", "name": "Company Settings", "nameVi": "Cài đặt công ty", "description": "Configure LLM, budget, datasource", "descriptionVi": "Cấu hình LLM, ngân sách, nguồn dữ liệu", "category": "infrastructure" },
+            { "id": "audit_console_logs", "name": "Audit & Console Logs", "nameVi": "Nhật ký kiểm toán", "description": "View immutable audit logs", "descriptionVi": "Xem nhật ký kiểm toán bất biến", "category": "governance" },
+            { "id": "security_2fa", "name": "Security & 2FA", "nameVi": "Bảo mật & 2FA", "description": "Configure TOTP and accounts", "descriptionVi": "Cấu hình 2FA và tài khoản", "category": "infrastructure" }
+        ],
+        "commands": [
+            { "id": "do", "command": "/do", "prefix": "/do", "name": "Execute Task", "nameVi": "Thực thi ngay", "description": "Assign a direct task", "descriptionVi": "Giao tác vụ trực tiếp", "category": "dispatch" },
+            { "id": "goal", "command": "/goal", "prefix": "/goal", "name": "Set Goal", "nameVi": "Đặt mục tiêu", "description": "Decompose goal into subtasks", "descriptionVi": "Phân rã mục tiêu thành tác vụ con", "category": "dispatch" },
+            { "id": "plan", "command": "/plan", "prefix": "/plan", "name": "Plan", "nameVi": "Lập kế hoạch", "description": "Create execution plan", "descriptionVi": "Lập kế hoạch thực thi", "category": "dispatch" },
+            { "id": "analyze", "command": "/analyze", "prefix": "/analyze", "name": "Analyze", "nameVi": "Phân tích", "description": "Run analysis task", "descriptionVi": "Chạy tác vụ phân tích", "category": "dispatch" },
+            { "id": "hire", "command": "/hire", "prefix": "/hire", "name": "Hire Agent", "nameVi": "Tuyển Agent", "description": "Create a new AI agent", "descriptionVi": "Tuyển thêm Agent AI mới", "category": "governance" },
+            { "id": "status", "command": "/status", "prefix": "/status", "name": "Status", "nameVi": "Trạng thái", "description": "Check company status", "descriptionVi": "Xem trạng thái hệ thống", "category": "navigation" },
+            { "id": "report", "command": "/report", "prefix": "/report", "name": "Report", "nameVi": "Báo cáo", "description": "Generate executive report", "descriptionVi": "Xuất báo cáo tổng hợp", "category": "dispatch" },
+            { "id": "stop", "command": "/stop", "prefix": "/stop", "name": "Emergency Stop", "nameVi": "Dừng khẩn cấp", "description": "Suspend all active agents", "descriptionVi": "Tạm dừng toàn bộ Agent", "danger": true, "category": "governance" }
         ],
         "permissions": {
             "founder": { "cockpit_kanban": true, "agent_management": true, "decision_approval": true, "knowledge_lookups": true, "company_settings": true, "audit_console_logs": true, "security_2fa": true },
             "manager": { "cockpit_kanban": true, "agent_management": true, "decision_approval": true, "knowledge_lookups": true, "company_settings": false, "audit_console_logs": true, "security_2fa": false },
             "operator": { "cockpit_kanban": true, "agent_management": false, "decision_approval": false, "knowledge_lookups": true, "company_settings": false, "audit_console_logs": false, "security_2fa": false },
             "viewer": { "cockpit_kanban": true, "agent_management": false, "decision_approval": false, "knowledge_lookups": false, "company_settings": false, "audit_console_logs": false, "security_2fa": false }
+        },
+        "agentPermissions": {
+            "founder": {},
+            "manager": {},
+            "operator": {},
+            "viewer": {}
+        },
+        "commandPermissions": {
+            "founder": { "do": true, "goal": true, "plan": true, "analyze": true, "hire": true, "status": true, "report": true, "stop": true, "settings": true, "knowledge": true, "audit": true, "security": true },
+            "manager": { "do": true, "goal": true, "plan": true, "analyze": true, "hire": false, "status": true, "report": true, "stop": false, "settings": false, "knowledge": true, "audit": true, "security": false },
+            "operator": { "do": true, "goal": false, "plan": false, "analyze": true, "hire": false, "status": true, "report": true, "stop": false, "settings": false, "knowledge": true, "audit": false, "security": false },
+            "viewer": { "do": false, "goal": false, "plan": false, "analyze": false, "hire": false, "status": true, "report": false, "stop": false, "settings": false, "knowledge": false, "audit": false, "security": false }
         }
     })
 }
