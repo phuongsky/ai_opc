@@ -9,10 +9,13 @@
  * Hỗ trợ Multi-step Reasoning, Knowledge Base context, AI Self-Repair, và Heuristic Intent Recovery.
  */
 import { db } from "../../db/client";
+import { recoverVideoDecision, recoverVideoIntentFromText } from "../videos/videoRecovery";
 import { generateContent, isLlmConfigured, extractJsonObject } from "../../lib/llm";
 import { recordModelCost } from "../cost/costTracker";
 import { searchKnowledge, formatKnowledgeForPrompt } from "../memory/knowledgeBase";
 import { lookupService } from "../lookups/lookupService";
+import { isVideoAgent } from "../videos/videoAgent";
+import { buildVideoSystemPrompt, buildVideoUserPrompt } from "../videos/videoPrompt";
 
 export interface ToolStepRecord {
   step: number;
@@ -1238,9 +1241,13 @@ export async function decideAgentAction(
   }
 
   // Gọi LLM sinh quyết định
+  // Agent video có prompt riêng (không mang các quy tắc khách sạn Intelio_Sunset).
+  const videoMode = isVideoAgent(agentId);
   const result = await generateContent(
-    buildSystemPrompt(agent),
-    buildUserPrompt(task, toolOptions, previousSteps, knowledgeContext),
+    videoMode ? buildVideoSystemPrompt(agent) : buildSystemPrompt(agent),
+    videoMode
+      ? buildVideoUserPrompt(task, toolOptions, previousSteps, knowledgeContext)
+      : buildUserPrompt(task, toolOptions, previousSteps, knowledgeContext),
     { maxTokens: 4000, temperature: 0.1, jsonMode: true }
   );
 
@@ -1260,8 +1267,22 @@ export async function decideAgentAction(
     }
   }
 
+  // 1b. Agent video: model chỉ trả phần params (thiếu action/toolId) → suy ra tool từ "operation".
+  if (videoMode && parsedRaw) {
+    const vr = recoverVideoDecision(parsedRaw, validToolIds);
+    if (vr) {
+      console.log(`[AgentReasoner] Khôi phục phong bì CALL_TOOL cho agent video → ${vr.toolId}`);
+      return vr;
+    }
+  }
+
   // 2. Tự động khôi phục ý định thông minh dựa trên Task & Nội dung phản hồi
-  const recovered = recoverIntentFromTaskAndText(result.text, task, previousSteps, validToolIds);
+  let recovered: AgentAction | null = null;
+  if (videoMode) {
+    recovered = await recoverVideoIntentFromText(result.text, task, validToolIds);
+  } else {
+    recovered = recoverIntentFromTaskAndText(result.text, task, previousSteps, validToolIds);
+  }
   if (recovered) {
     console.log(`[AgentReasoner] Đã tự động khôi phục ý định hành động cho agent ${agentId}:`, recovered);
     return recovered;
