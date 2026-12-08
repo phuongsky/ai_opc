@@ -1,0 +1,22 @@
+[package]
+name = "opc-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+opc-types = { path = "../opc-types" }
+opc-db = { path = "../opc-db" }
+opc-llm = { path = "../opc-llm" }
+opc-integrations = { path = "../opc-integrations" }
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+jsonwebtoken.workspace = true
+bcrypt.workspace = true
+totp-rs.workspace = true
